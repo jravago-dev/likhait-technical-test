@@ -31,6 +31,7 @@ export function useExpenseForm({ initialData, onSubmit }: UseExpenseFormProps) {
   };
 
   const validateForm = (): boolean => {
+    const today = formatDate(new Date());
     const newErrors: Partial<ExpenseFormData> = {};
 
     if (!formData.amount || Number(formData.amount) <= 0) {
@@ -47,6 +48,8 @@ export function useExpenseForm({ initialData, onSubmit }: UseExpenseFormProps) {
 
     if (!formData.date) {
       newErrors.date = "Date is required";
+    } else if (formData.date > today) {
+      newErrors.date = "Future dates are not allowed. Choose today or a past date.";
     }
 
     setErrors(newErrors);
