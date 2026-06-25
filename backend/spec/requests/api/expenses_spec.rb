@@ -48,6 +48,7 @@ RSpec.describe "Api::Expenses", type: :request do
         expect(json["description"]).to eq("Team Lunch")
         expect(json["amount"]).to eq("150.5")
       end
+
     end
 
     context "with invalid parameters" do
@@ -83,6 +84,21 @@ RSpec.describe "Api::Expenses", type: :request do
         }.to change(Expense, :count).by(1)
 
         expect(response).to have_http_status(:created)
+      end
+
+      it "rejects expenses with a future date" do
+        post "/api/expenses", params: {
+          expense: {
+            description: "Future expense",
+            amount: 100,
+            category_id: food_category.id,
+            date: Date.tomorrow
+          }
+        }, as: :json
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        json = JSON.parse(response.body)
+        expect(json["errors"]).to include("Date cannot be in the future")
       end
     end
   end
