@@ -3,6 +3,7 @@
  */
 
 import { Expense, ExpenseFormData } from "../types";
+import { Category, CategoryFormData } from "../types";
 
 const API_BASE_URL = "http://localhost:3000/api";
 
@@ -29,19 +30,6 @@ export async function getExpenses(
   );
   if (!response.ok) {
     throw new Error("Failed to fetch expenses");
-  }
-  return response.json();
-}
-
-/**
- * Fetch all categories
- */
-export async function fetchCategories(): Promise<
-  Array<{ id: number; name: string }>
-> {
-  const response = await fetch(`${API_BASE_URL}/categories`);
-  if (!response.ok) {
-    throw new Error("Failed to fetch categories");
   }
   return response.json();
 }
@@ -109,4 +97,48 @@ export async function deleteExpense(id: number): Promise<void> {
   if (!response.ok) {
     throw new Error("Failed to delete expense");
   }
+}
+
+/**
+ * Fetch all categories
+ */
+export async function fetchCategories(): Promise<Category[]> {
+  const response = await fetch(`${API_BASE_URL}/categories`);
+  if (!response.ok) {
+    throw new Error("Failed to fetch categories");
+  }
+  return response.json();
+}
+
+/**
+ * Create a new category
+ */
+export async function createCategory(
+  data: CategoryFormData,
+): Promise<Category> {
+  const categories = await fetchCategories();
+  // check if there's an existing category name. if so, throw an error
+  const existingCategory = categories.find((c) => c.name === data.name);
+
+  if (existingCategory) {
+    throw new Error("Category already exists");
+  }
+
+  const categoryData = {
+    name: data.name
+  };
+
+  const response = await fetch(`${API_BASE_URL}/categories`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ category: categoryData }),
+  });
+
+  if (!response.ok) {
+    throw new Error("Failed to create category");
+  }
+
+  return response.json();
 }
